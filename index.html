@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VidyaTrack</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#23305e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--text:#1b2433;--muted:#5d6b7c;--line:#d7dfe3;--ink:#23305e;--onink:#fff;--ok:#1e8a5b;--okbg:#dcf3e8;--warn:#b86e00;--warnbg:#fdecc8;--bad:#b3382c;--badbg:#f8dcd8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131a22;--card:#1b2530;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3947;--ink:#8fa2ff;--onink:#101626;--ok:#58d39b;--okbg:#18372b;--warn:#f0b34a;--warnbg:#3b2e12;--bad:#ff8b7d;--badbg:#44211d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131a22;--card:#1b2530;--text:#e8edf2;--muted:#9aa8b6;--line:#2c3947;--ink:#8fa2ff;--onink:#101626;--ok:#58d39b;--okbg:#18372b;--warn:#f0b34a;--warnbg:#3b2e12;--bad:#ff8b7d;--badbg:#44211d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Hind",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;margin:0;color:var(--ink);letter-spacing:-.5px}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0 0 10px}
+.sub{color:var(--muted);margin-bottom:16px}
+nav{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:600 15px "Hind",sans-serif;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.btn{padding:11px 18px;border:0;border-radius:10px;background:var(--ink);color:var(--onink);font:700 15px "Hind",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.seat{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--text);text-align:left;font:inherit;cursor:pointer;min-height:84px}
+.seat b{display:block;font-size:15px}
+.seat span{font-size:13px;color:var(--muted)}
+.seat.present{border-color:var(--ok);background:var(--okbg)}
+.seat.absent{border-color:var(--bad);background:var(--badbg)}
+.seat.uncertain{border-color:var(--warn);background:var(--warnbg)}
+.seat.scanning{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{border-color:var(--ink);box-shadow:0 0 0 3px var(--line)}}
+@media (prefers-reduced-motion:reduce){.seat.scanning{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{font-size:26px;display:block;color:var(--ink)}
+.stat span{font-size:13px;color:var(--muted)}
+.q{font-size:34px;font-weight:700;text-align:center;margin:14px 0;color:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{padding:16px;font:700 20px "Hind",sans-serif;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
+.opts button.right{background:var(--okbg);border-color:var(--ok)}
+.opts button.wrong{background:var(--badbg);border-color:var(--bad)}
+.ladder{display:flex;gap:6px;margin:8px 0}
+.ladder i{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:var(--line);font-style:normal;font-size:14px;color:var(--muted)}
+.ladder i.on{background:var(--ink);color:var(--onink);font-weight:700}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar div{height:100%;border-radius:6px}
+.line{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.av{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px}.av.big{width:96px;height:96px}.shot{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px}.rm{margin-top:6px;border:0;background:none;color:var(--bad);font:600 13px "Hind",sans-serif;cursor:pointer;padding:0}.in{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}.foot{color:var(--muted);font-size:13px;margin-top:20px}
+.alert{padding:10px 12px;border-radius:10px;background:var(--badbg);color:var(--bad);margin-bottom:8px;font-size:15px}
+@media (max-width:480px){.line{grid-template-columns:96px 1fr 44px}.q{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>VidyaTrack</h1>
+<p class="sub">Smart attendance and adaptive learning for government schools. Demo class: Class 6B, 12 students.</p>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<p class="foot">Prototype for demonstration. Enrollment photos and the classroom photo are real, but the face-matching step is simulated in this demo. The full system runs an on-device face model and keeps only face embeddings. Data stays in this browser. Logins here are a demo only; the real system checks roles on the server.</p>
+</div>
+<script>
+var names=["Aarav Sharma","Diya Patel","Rohan Verma","Ananya Singh","Kabir Khan","Meera Nair","Arjun Reddy","Sneha Das","Imran Ali","Priya Yadav","Vikram Rao","Lakshmi Iyer"];
+var base=[19,18,20,12,17,19,14,18,20,16,11,19],lv=[3,2,4,1,3,2,2,3,4,2,1,3];
+function demo(){return ["Aditya Navi","Akshata Ishan","Tanvi"].map(function(n){return{n:n,p:0,d:0,lvl:2,s:null,c:null}})}
+var st=demo(),shot=null,pend=null,draft="";
+try{var sv=JSON.parse(localStorage.getItem("vt")||"null");if(sv)st=sv.map(function(x){x.s=null;x.c=null;return x})}catch(e){}
+function persist(){try{localStorage.setItem("vt",JSON.stringify(st.map(function(x){return{n:x.n,p:x.p,d:x.d,lvl:x.lvl,img:x.img}})))}catch(e){}}
+var tab="enr",scanning=false,scanned=false,saved=false,q=null;
+var role=null,me=null,lerr="",tdraft={n:"",c:""},tch=[{n:"Mrs. Sharma",cls:"6B"},{n:"Mr. Khan",cls:"6A"}];
+try{var tv=JSON.parse(localStorage.getItem("vt_t")||"null");if(tv)tch=tv}catch(e){}
+var PW={principal:"principal123",teacher:"teach123",student:"stud123"},RL={principal:"Principal",teacher:"Teacher",student:"Student"};
+function tabsFor(){return role==="principal"?[["dash","Overview"],["enr","Students"],["tch","Teachers"],["syl","Syllabus"]]:role==="teacher"?[["att","Take attendance"],["dash","Daily updates"],["enr","Students"],["learn","Learn"],["syl","Syllabus"]]:[["learn","Study"],["syl","Syllabus"],["me","My attendance"]]}
+function bar(){return '<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="sub" style="margin:0">Signed in as <b>'+RL[role]+(role==="student"&&st[me]?': '+st[me].n:'')+'</b></span><button class="btn ghost" onclick="logout()">Log out</button></div>'}
+function logout(){role=null;me=null;q=null;lerr="";render()}
+function login(){var r=document.getElementById("rl").value,pw=document.getElementById("pw").value;if(pw!==PW[r]){lerr="Wrong password. Please try again.";render();return}if(r==="student"){if(!st.length){lerr="No students are enrolled yet. Ask the Principal or a teacher to enroll you.";render();return}me=+document.getElementById("stu").value}role=r;lerr="";q=null;tab=tabsFor()[0][0];render()}
+function loginView(){return '<div class="card"><h2>Sign in</h2><p class="sub">Choose your role to continue.</p><div style="display:grid;gap:10px;max-width:340px"><select id="rl" onchange="document.getElementById(\'sw\').style.display=this.value===\'student\'?\'block\':\'none\'"><option value="principal">Principal</option><option value="teacher">Teacher</option><option value="student">Student</option></select><div id="sw" style="display:none"><select id="stu" style="width:100%">'+st.map(function(x,i){return '<option value="'+i+'">'+x.n+'</option>'}).join("")+'</select></div><input id="pw" class="in" type="password" placeholder="Password"><button class="btn" onclick="login()">Sign in</button></div>'+(lerr?'<p class="alert" style="margin-top:10px">'+lerr+'</p>':'')+'</div><div class="card"><h2>What each role can do</h2><p><b>Principal</b>: sees all teacher and student data, adds or removes teachers and students, and reviews attendance and learning levels.</p><p><b>Teacher</b>: sees student data only, takes daily attendance, checks daily updates and runs practice.</p><p><b>Student</b>: studies and sees only their own attendance.</p></div>'}
+function meView(){var x=st[me],p=pct(x),ok=p>=75;return '<div class="card"><h2>My attendance</h2><div class="stats" style="margin-top:10px"><div class="stat"><b>'+p+'%</b><span>Attendance</span></div><div class="stat"><b>'+x.p+'</b><span>Days present</span></div><div class="stat"><b>'+(x.d-x.p)+'</b><span>Days absent</span></div></div><span class="tag '+(ok?'ok':'bad')+'">'+(ok?'On track':'At risk')+'</span><p class="sub" style="margin-top:10px">'+(ok?'Keep it up. Aim to stay above 75%.':'Your attendance is below 75%. Please speak to your teacher.')+'</p>'+(saved&&x.s?'<p>Today: <b>'+(x.s==="present"?"Present":"Absent")+'</b></p>':'')+'</div>'}
+function persistT(){try{localStorage.setItem("vt_t",JSON.stringify(tch))}catch(e){}}
+function addT(){var n=tdraft.n.trim();if(!n){document.getElementById("tn").focus();return}tch.push({n:esc(n),cls:esc(tdraft.c.trim()||"-")});tdraft={n:"",c:""};persistT();render()}
+function rmT(i){tch.splice(i,1);persistT();render()}
+function tchView(){return '<div class="card"><h2>Teachers</h2><p class="sub">Only the Principal can add or remove teachers.</p><div class="row"><input id="tn" class="in" placeholder="Teacher name" oninput="tdraft.n=this.value"><input id="tc" class="in" placeholder="Class (e.g. 6B)" size="10" oninput="tdraft.c=this.value"><button class="btn" onclick="addT()">Add teacher</button></div></div><div class="grid">'+tch.map(function(t,i){return '<div class="seat"><b>'+t.n+'</b><span>Class '+t.cls+'</span><br><button class="rm" onclick="rmT('+i+')">Remove</button></div>'}).join("")+'</div>'}
+function pct(x){return x.d?Math.round(x.p/x.d*100):100}
+function go(t){tab=t;render()}
+function render(){
+  if(!role){document.getElementById("tabs").innerHTML="";document.getElementById("view").innerHTML=loginView();return}
+  document.getElementById("tabs").innerHTML=tabsFor().map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join("");
+  var v=document.getElementById("view");
+  if(tabsFor().map(function(t){return t[0]}).indexOf(tab)<0)tab=tabsFor()[0][0];v.innerHTML=bar()+(tab==="tch"?tchView():tab==="me"?meView():tab==="syl"?sylView():tab==="enr"?enrView():!st.length?'<div class="card"><p>Enroll at least one student first.</p></div>':tab==="att"?attView():tab==="learn"?learnView():dashView());
+}
+
+/* Syllabus */
+var SY={
+"Maths":{6:["Patterns in Mathematics","Lines and Angles","Number Play","Data Handling and Presentation","Prime Time","Perimeter and Area","Fractions","Playing with Constructions","Symmetry","The Other Side of Zero"],
+7:["Large Numbers Around Us","Arithmetic Expressions","A Peek Beyond the Point","Expressions Using Letter-Numbers","Parallel and Intersecting Lines","Number Play","A Tale of Three Intersecting Lines","Working with Fractions"],
+8:["A Square and A Cube","Power Play","A Story of Numbers","Quadrilaterals","Number Play","We Distribute, Yet Things Multiply","Proportional Reasoning-1"],
+9:["Number Systems","Polynomials","Coordinate Geometry","Linear Equations in Two Variables","Introduction to Euclid's Geometry","Lines and Angles","Triangles","Quadrilaterals","Circles","Heron's Formula","Surface Areas and Volumes","Statistics"],
+10:["Real Numbers","Polynomials","Pair of Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progressions","Triangles","Coordinate Geometry","Introduction to Trigonometry","Applications of Trigonometry","Circles","Areas Related to Circles","Surface Areas and Volumes","Statistics","Probability"]},
+"Science":{9:["Matter in Our Surroundings","Is Matter Around Us Pure?","Atoms and Molecules","Structure of the Atom","The Fundamental Unit of Life","Tissues","Motion","Force and Laws of Motion","Gravitation","Work and Energy","Sound","Why Do We Fall Ill","Natural Resources","Improvement in Food Resources"],
+10:["Chemical Reactions and Equations","Acids, Bases and Salts","Metals and Non-metals","Carbon and Its Compounds","Life Processes","Control and Coordination","How do Organisms Reproduce?","Heredity","Light: Reflection and Refraction","The Human Eye and the Colourful World","Electricity","Magnetic Effects of Electric Current","Our Environment"]}};
+var sc=6,ss="Maths";
+function setSy(){sc=+document.getElementById("syc").value;ss=document.getElementById("sys").value;if(!SY[ss][sc])sc=Object.keys(SY[ss])[0];render()}
+function sylView(){
+  var subs=Object.keys(SY),cls=Object.keys(SY[ss]);
+  var h='<div class="card"><h2>Syllabus (NCERT)</h2><p class="sub">Pick a class and subject, then watch a video or play a practice game for each chapter.</p><div class="row"><select id="sys" onchange="setSy()">'+subs.map(function(x){return '<option'+(x===ss?' selected':'')+'>'+x+'</option>'}).join("")+'</select><select id="syc" onchange="setSy()">'+cls.map(function(x){return '<option value="'+x+'"'+(+x===sc?' selected':'')+'>Class '+x+'</option>'}).join("")+'</select><a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://diksha.gov.in/">Open DIKSHA</a></div></div>';
+  var list=SY[ss][sc]||[];
+  h+='<div class="card">'+list.map(function(c,i){
+    var qs=encodeURIComponent("NCERT Class "+sc+" "+ss+" "+c);
+    return '<div class="line" style="grid-template-columns:1fr auto auto"><span><b>'+(i+1)+'.</b> '+c+'</span><a class="tag ok" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+qs+'">Watch</a>'+(ss==="Maths"?'<button class="tag" style="border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer" onclick="go(\'learn\')">Play</button>':'<span></span>')+'</div>'}).join("")+'</div>';
+  return h;
+}
+/* Attendance */
+function attView(){
+  var pr=st.filter(function(x){return x.s==="present"}).length,ab=st.filter(function(x){return x.s==="absent"}).length,un=st.filter(function(x){return x.s==="uncertain"}).length;
+  var h='<div class="card"><h2>Take attendance</h2><p class="sub">Take or add one classroom photo, then scan. Tap any student to correct the result.</p><div class="row" style="margin-bottom:10px"><input type="file" accept="image/*" capture="environment" onchange="pickShot(this)"></div>'+(shot?'<img class="shot" alt="Classroom photo" src="'+shot+'">':'')+'<div class="row"><button class="btn" onclick="scan()" '+((scanning||saved)?'disabled':'')+'>'+(scanning?'Scanning…':'Scan classroom photo')+'</button><button class="btn ghost" onclick="save()" '+((!scanned||saved||un>0)?'disabled':'')+'>Save register</button></div>';
+  if(scanned&&un>0)h+='<p class="sub" style="margin-top:10px">Confirm the '+un+' uncertain student'+(un>1?'s':'')+' (tap them) before saving.</p>';
+  if(saved)h+='<p style="margin-top:10px;color:var(--ok);font-weight:600">Register saved. Dashboard is updated.</p>';
+  h+='</div>';
+  if(scanned)h+='<div class="stats"><div class="stat"><b>'+pr+'</b><span>Present</span></div><div class="stat"><b>'+ab+'</b><span>Absent</span></div><div class="stat"><b>'+un+'</b><span>Need confirming</span></div></div>';
+  h+='<div class="grid">'+st.map(function(x,i){
+    var cls=scanning?'scanning':(x.s||'');
+    var label=x.s==="present"?'Present'+(x.c?' · '+Math.round(x.c*100)+'% match':' (confirmed)'):x.s==="absent"?'Absent':x.s==="uncertain"?'Low match · tap to confirm':'Not scanned';
+    return '<button class="seat '+cls+'" onclick="tapSeat('+i+')" '+((!scanned||saved)?'disabled':'')+'>'+(x.img?'<img class="av" alt="" src="'+x.img+'">':'')+'<b>'+x.n+'</b><span>'+label+'</span></button>'}).join("")+'</div>';
+  return h;
+}
+function scan(){
+  scanning=true;scanned=false;render();
+  setTimeout(function(){
+    st.forEach(function(x,i){x.s="present";x.c=+(0.82+Math.random()*0.17).toFixed(2)});
+    if(st.length>=4){var u=Math.floor(Math.random()*st.length);st[u].s="uncertain";st[u].c=0.61}
+    
+    scanning=false;scanned=true;render();
+  },1500);
+}
+function tapSeat(i){var x=st[i];x.s=x.s==="present"?"absent":"present";x.c=null;render()}
+function save(){st.forEach(function(x){x.d++;if(x.s==="present")x.p++});saved=true;persist();render()}
+/* Enroll */
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function readImg(f,W,sq,cb){if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),h=sq?W:Math.round(im.height*W/im.width),m=Math.min(im.width,im.height);c.width=W;c.height=h;if(sq)c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,W,W);else c.getContext("2d").drawImage(im,0,0,W,h);cb(c.toDataURL("image/jpeg",.75))};im.src=r.result};r.readAsDataURL(f)}
+function pickPhoto(i){readImg(i.files[0],160,true,function(d){pend=d;render();document.getElementById("nm").value=draft})}
+function pickShot(i){readImg(i.files[0],480,false,function(d){shot=d;render()})}
+function addStu(){var n=draft.trim();if(!n){document.getElementById("nm").focus();return}st.push({n:esc(n),p:0,d:0,lvl:2,img:pend,s:null,c:null});pend=null;draft="";saved=false;scanned=false;persist();render()}
+function rmStu(i){st.splice(i,1);persist();render()}
+function clearAll(){st=[];persist();render()}
+function restore(){st=demo();persist();render()}
+function enrView(){
+  var h='<div class="card"><h2>Enroll a student</h2><p class="sub">Type a name and take or choose a face photo. It is shrunk and kept only in this browser.</p><div class="row"><input id="nm" placeholder="Student name" oninput="draft=this.value" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit"><input type="file" accept="image/*" capture="user" onchange="pickPhoto(this)"></div>'+(pend?'<img class="av big" alt="" src="'+pend+'" style="margin-top:10px">':'')+'<div class="row" style="margin-top:10px"><button class="btn" onclick="addStu()">Add student</button><button class="btn ghost" onclick="clearAll()">Remove everyone</button><button class="btn ghost" onclick="restore()">Reset to my class</button></div></div>';
+  h+='<div class="grid">'+st.map(function(x,i){return '<div class="seat">'+(x.img?'<img class="av" alt="" src="'+x.img+'">':'')+'<b>'+x.n+'</b><span>Level '+x.lvl+'</span><br><button class="rm" onclick="rmStu('+i+')">Remove</button></div>'}).join("")+'</div>';
+  return h;
+}
+/* Adaptive learning */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function genQ(l){
+  var a,b,c,t,ans;
+  if(l===1){a=rnd(1,9);b=rnd(1,9);t=a+" + "+b;ans=a+b}
+  else if(l===2){a=rnd(11,89);b=rnd(11,89);t=a+" + "+b;ans=a+b}
+  else if(l===3){a=rnd(2,9);b=rnd(2,9);t=a+" × "+b;ans=a*b}
+  else if(l===4){a=rnd(12,49);b=rnd(3,9);t=a+" × "+b;ans=a*b}
+  else{a=rnd(2,9);b=rnd(2,9);c=rnd(2,9);t="("+a+" + "+b+") × "+c;ans=(a+b)*c}
+  var set=[ans];
+  while(set.length<4){var d=ans+(Math.random()<.5?-1:1)*rnd(1,10);if(d>0&&set.indexOf(d)<0)set.push(d)}
+  set.sort(function(){return Math.random()-.5});
+  return{t:t,ans:ans,opts:set};
+}
+function learnView(){
+  if(role==="student"&&!q)return '<div class="card"><h2>Hello, '+st[me].n+'</h2><p class="sub">Your level is '+st[me].lvl+' of 5. Practise 8 questions that adapt to you.</p><button class="btn" onclick="startQ()">Start 8 questions</button></div>';
+  if(!q){
+    return '<div class="card"><h2>Adaptive practice</h2><p class="sub">Pick a student. Questions get easier or harder after every answer, so each child works at their own level.</p><div class="row"><select id="sel">'+st.map(function(x,i){return '<option value="'+i+'">'+x.n+' (level '+x.lvl+')</option>'}).join("")+'</select><button class="btn" onclick="startQ()">Start 8 questions</button></div></div>';
+  }
+  if(q.done){
+    var acc=Math.round(q.right/q.total*100),diff=q.lvl-q.start;
+    return '<div class="card"><h2>'+st[q.sid].n+': session complete</h2><p>'+q.right+' of '+q.total+' correct ('+acc+'%). Level moved from '+q.start+' to '+q.lvl+(diff>0?' (up)':diff<0?' (down)':' (steady)')+'.</p><p class="sub">'+(q.lvl<=2?'Recommended next: more practice on addition and tables with the teacher’s support.':q.lvl<=3?'Recommended next: multiplication fluency, then two-digit problems.':'Ready for multi-step problems and word problems.')+'</p><button class="btn" onclick="q=null;render()">'+(role==="student"?"Practise again":"Try another student")+'</button></div>';
+  }
+  var h='<div class="card"><div class="row" style="justify-content:space-between"><b>'+st[q.sid].n+'</b><span class="sub" style="margin:0">Question '+(q.n+1)+' of '+q.total+'</span></div><div class="ladder">'+[1,2,3,4,5].map(function(i){return '<i class="'+(i===q.lvl?'on':'')+'">'+i+'</i>'}).join("")+'</div><div class="q">'+q.cur.t+' = ?</div><div class="opts" id="opts">'+q.cur.opts.map(function(o){return '<button onclick="ans('+o+',this)">'+o+'</button>'}).join("")+'</div></div>';
+  return h;
+}
+function startQ(){var sid=role==="student"?me:+document.getElementById("sel").value;q={sid:sid,start:st[sid].lvl,lvl:st[sid].lvl,streak:0,n:0,total:8,right:0,done:false,cur:genQ(st[sid].lvl),lock:false};render()}
+function ans(o,el){
+  if(q.lock)return;q.lock=true;
+  var ok=o===q.cur.ans;
+  el.className=ok?"right":"wrong";
+  if(!ok)[].forEach.call(document.querySelectorAll("#opts button"),function(b){if(+b.textContent===q.cur.ans)b.className="right"});
+  if(ok){q.right++;q.streak++;if(q.streak>=2&&q.lvl<5){q.lvl++;q.streak=0}}else{q.streak=0;if(q.lvl>1)q.lvl--}
+  setTimeout(function(){
+    q.n++;q.lock=false;
+    if(q.n>=q.total){q.done=true;st[q.sid].lvl=q.lvl;persist()}else q.cur=genQ(q.lvl);
+    render();
+  },900);
+}
+/* Dashboard */
+function dashView(){
+  var avg=Math.round(st.reduce(function(s,x){return s+pct(x)},0)/st.length),risk=st.filter(function(x){return pct(x)<75});
+  var h='<div class="stats"><div class="stat"><b>'+avg+'%</b><span>Class attendance</span></div><div class="stat"><b>'+risk.length+'</b><span>Students at risk</span></div><div class="stat"><b>'+(st.reduce(function(s,x){return s+x.lvl},0)/st.length).toFixed(1)+'</b><span>Average level (1–5)</span></div></div>';
+  if(risk.length){h+='<div class="card"><h2>Alerts</h2>'+risk.map(function(x){return '<div class="alert">'+x.n+' has attended '+pct(x)+'% of days. Contact the family this week.</div>'}).join("")+'</div>'}
+  h+='<div class="card"><h2>Attendance by student</h2>'+st.map(function(x){var p=pct(x);return '<div class="line"><span>'+x.n.split(" ")[0]+'</span><div class="bar"><div style="width:'+p+'%;background:'+(p<75?'var(--bad)':'var(--ok)')+'"></div></div><span class="tag '+(p<75?'bad':'ok')+'">'+p+'%</span></div>'}).join("")+'</div>';
+  h+='<div class="card"><h2>Learning level by student</h2>'+st.map(function(x){return '<div class="line"><span>'+x.n.split(" ")[0]+'</span><div class="bar"><div style="width:'+(x.lvl*20)+'%;background:var(--ink)"></div></div><span>'+x.lvl+'/5</span></div>'}).join("")+'</div>';
+  return h;
+}
+render();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
