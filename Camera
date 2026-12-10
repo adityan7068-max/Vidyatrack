@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidyaTrack Smart Attendance</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172554;
+}
+header{
+  background:#123b78;
+  color:white;
+  padding:22px;
+  text-align:center;
+}
+.container{
+  max-width:750px;
+  margin:25px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  padding:20px;
+  margin-bottom:18px;
+  border-radius:14px;
+  box-shadow:0 3px 12px #0001;
+}
+button{
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  background:#155eef;
+  color:white;
+  font-weight:bold;
+  margin:5px;
+}
+.stop{background:#dc2626}
+.export{background:#15803d}
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+#reader{width:100%;max-width:450px;margin:auto}
+.stats{
+  display:flex;
+  justify-content:space-around;
+  text-align:center;
+}
+.stat{font-size:25px;font-weight:bold;color:#155eef}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+small{color:#64748b}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>🎓 VidyaTrack</h1>
+  <p>Smart Camera Attendance System</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>📷 Camera QR Scanner</h2>
+<p>Scan a student's registered QR code.</p>
+<div id="reader"></div>
+<button onclick="startScanner()">Start Camera</button>
+<button class="stop" onclick="stopScanner()">Stop Camera</button>
+<p id="status">Camera is stopped.</p>
+</div>
+
+<div class="card">
+<h2>👨‍🎓 Register Student</h2>
+<input id="studentId" placeholder="Student ID (e.g. VT001)">
+<input id="studentName" placeholder="Student Name">
+<button onclick="registerStudent()">Register Student</button>
+<p><small>Generate a QR code containing the student's ID separately.</small></p>
+</div>
+
+<div class="card">
+<h2>📊 Attendance Dashboard</h2>
+<div class="stats">
+<div>
+<div class="stat" id="totalStudents">0</div>
+<small>Students</small>
+</div>
+<div>
+<div class="stat" id="presentCount">0</div>
+<small>Present Today</small>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>📋 Attendance Records</h2>
+<button class="export" onclick="exportCSV()">Download CSV</button>
+<table>
+<thead>
+<tr>
+<th>Student ID</th>
+<th>Name</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let students = JSON.parse(
+ localStorage.getItem("vt_students") || "{}"
+);
+
+let records = JSON.parse(
+ localStorage.getItem("vt_records") || "[]"
+);
+
+let scanner = null;
+let scanning = false;
+
+function saveData(){
+ localStorage.setItem("vt_students",JSON.stringify(students));
+ localStorage.setItem("vt_records",JSON.stringify(records));
+}
+
+function today(){
+ return new Date().toLocaleDateString();
+}
+
+function registerStudent(){
+ const id=document.getElementById("studentId").value.trim();
+ const name=document.getElementById("studentName").value.trim();
+
+ if(!id || !name){
+  alert("Enter student ID and name");
+  return;
+ }
+
+ students[id]=name;
+ saveData();
+ updateDashboard();
+
+ alert("Student registered successfully!");
+
+ document.getElementById("studentId").value="";
+ document.getElementById("studentName").value="";
+}
+
+function markAttendance(id){
+ id=id.trim();
+
+ if(!students[id]){
+  document.getElementById("status").innerText=
+   "Student ID not registered: "+id;
+  return;
+ }
+
+ const alreadyMarked=records.some(r=>
+  r.id===id && r.date===today()
+ );
+
+ if(alreadyMarked){
+  document.getElementById("status").innerText=
+   students[id]+" is already marked present.";
+  return;
+ }
+
+ records.push({
+  id:id,
+  name:students[id],
+  date:today(),
+  time:new Date().toLocaleTimeString()
+ });
+
+ saveData();
+ updateDashboard();
+
+ document.getElementById("status").innerText=
+  "Attendance marked: "+students[id];
+}
+
+async function startScanner(){
+ if(scanning)return;
+
+ try{
+  scanner=new Html5Qrcode("reader");
+
+  await scanner.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:{width:220,height:220}},
+   (decodedText)=>{
+    markAttendance(decodedText);
+   },
+   ()=>{}
+  );
+
+  scanning=true;
+  document.getElementById("status").innerText=
+   "Camera is running.";
+ }catch(error){
+  document.getElementById("status").innerText=
+   "Camera unavailable. Allow camera permission and use HTTPS.";
+ }
+}
+
+async function stopScanner(){
+ if(scanner && scanning){
+  await scanner.stop();
+  scanner.clear();
+  scanning=false;
+ }
+ document.getElementById("status").innerText="Camera is stopped.";
+}
+
+function updateDashboard(){
+ const daily=records.filter(r=>r.date===today());
+
+ document.getElementById("totalStudents").innerText=
+  Object.keys(students).length;
+
+ document.getElementById("presentCount").innerText=
+  daily.length;
+
+ document.getElementById("attendanceList").innerHTML=
+  daily.map(r=>`
+   <tr>
+    <td>${escapeHTML(r.id)}</td>
+    <td>${escapeHTML(r.name)}</td>
+    <td>${escapeHTML(r.time)}</td>
+   </tr>
+  `).join("");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function exportCSV(){
+ const rows=[
+  ["Student ID","Name","Date","Time"],
+  ...records.map(r=>[r.id,r.name,r.date,r.time])
+ ];
+
+ const csv=rows.map(row=>
+  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="VidyaTrack_Attendance.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+updateDashboard();
+</script>
+</body>
+</html>
